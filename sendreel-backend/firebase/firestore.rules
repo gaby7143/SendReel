@@ -1,0 +1,8 @@
+rules_version = '2';
+// The app never talks to Firestore directly. Only the Worker does (with admin credentials),
+// so every browser read and write is denied. All access control lives in the Worker.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+  }
+}
