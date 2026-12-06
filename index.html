@@ -97,7 +97,7 @@ select,.tb input{background:var(--bg);border:1px solid var(--ln);border-radius:8
 .pe{position:absolute;left:14%;right:14%;top:24%;height:48%;width:72%;object-fit:cover;border-radius:6px;background:#0B0D10}
 .ff{position:absolute;left:5%;right:5%;bottom:7%;height:56%;background:linear-gradient(#5A6677,#485363);border-radius:8px 8px 12px 12px;box-shadow:0 -2px 8px rgba(0,0,0,.25)}
 .empty{column-span:all;color:var(--mu);text-align:center;padding:48px 8px}
-.ctx{position:fixed;z-index:200;min-width:220px;max-height:80vh;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.ctx{position:fixed;z-index:500;min-width:220px;max-height:80vh;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .ctx h4{margin:8px 10px 2px;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .ctx button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:8px}
 .ctx button:hover,.ctx button:focus-visible{background:var(--ln);outline:none}
@@ -105,10 +105,19 @@ select,.tb input{background:var(--bg);border:1px solid var(--ln);border-radius:8
 .ctx hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
 dialog{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:20px;padding:20px;width:min(900px,calc(100vw - 24px))}
 dialog::backdrop{background:rgba(0,0,0,.75)}
-#vw{width:min(1400px,calc(100vw - 24px));height:calc(100vh - 24px);max-height:none;box-sizing:border-box}
-#vw[open]{display:flex;flex-direction:column}
-#vw .player{flex:1;min-height:0;display:flex;flex-direction:column}
-#vw .stage{flex:1;min-height:0;height:auto}
+#vw{position:fixed;inset:0;z-index:300;background:#000;color:#fff}
+#vw .stage{position:absolute;inset:0;height:auto;border-radius:0;background:#000;display:block;overflow:hidden}
+#vw .big{z-index:1}
+.vtop,.vbot{position:absolute;left:0;right:0;z-index:2;padding:12px 16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.vtop{top:0;display:flex;align-items:flex-start;gap:8px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(0,0,0,.78),transparent)}
+.vbot{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.85))}
+#vw.on .vtop,#vw.on .vbot{opacity:1;pointer-events:auto}
+.vt{flex:1;min-width:0}.vt h2{margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt p{margin:2px 0 0;font-size:12px;color:#C4CAD4}
+#vw .sc{width:100%;display:block;margin:0 0 6px}
+.vrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25);z-index:2;transition:opacity .25s;pointer-events:none}
+.vprog b{display:block;height:100%;width:0;background:var(--lime)}
+#vw.on .vprog{opacity:0}
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .dh h2{margin:0;font-size:22px}.dh p{margin:4px 0 0;color:var(--mu)}
 #title{width:100%;box-sizing:border-box;background:none;border:0;border-bottom:1px solid var(--ln);font-size:18px;padding:6px 0}
@@ -152,6 +161,19 @@ body.cv .owner,body.cv .side{display:none!important}
 body.cv .cl{display:block}
 body.cv .ws{display:block;max-width:1100px;margin:0 auto}
 body.cv.shared .quota,body.cv.shared .right{visibility:hidden}
+@media (max-width:700px){
+.top{height:auto;flex-wrap:wrap;padding:10px 14px;gap:8px 12px}
+.logo{height:22px}
+.quota{order:3;flex:1 1 100%;max-width:none;min-width:0}
+.right{margin-left:auto;gap:10px}
+.sw{font-size:12px;gap:8px}
+.av{width:36px;height:36px}
+.tb{gap:8px}.tb input[type=search]{flex:1 1 140px;width:auto;min-width:0}
+.crumb{font-size:16px}
+.ws{gap:16px}
+.vtop,.vbot{padding-left:12px;padding-right:12px}
+.vol{width:48px}
+}
 </style></head>
 <body>
 <header class="top">
@@ -181,23 +203,23 @@ body.cv.shared .quota,body.cv.shared .right{visibility:hidden}
 <div class="grid" id="grid"></div>
 </main></div>
 <div class="ctx" id="ctx" role="menu" hidden></div>
-<dialog id="vw" aria-label="Video viewer">
-<div class="dh"><div style="flex:1;min-width:0"><h2 id="ct" style="word-break:break-word"></h2><p class="cl" id="cd"></p></div><span class="badge" id="views"></span><button class="ib" id="vx" type="button" aria-label="Close" data-i="x"></button></div>
-<div class="player" id="player"><div class="stage" id="stage"><video id="v" playsinline></video><button class="big" id="big" type="button" aria-label="Play" hidden data-i="play"></button></div>
-<div class="ctl"><input class="sc" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Seek">
-<button class="ib" id="pl" type="button" aria-label="Play" data-i="play"></button><button class="ib" id="pa" type="button" aria-label="Pause" data-i="pause"></button><button class="ib" id="st" type="button" aria-label="Stop" data-i="stop"></button>
+<div id="vw" role="dialog" aria-modal="true" aria-label="Video viewer" hidden>
+<div class="stage" id="stage"><video id="v" playsinline></video></div>
+<button class="big" id="big" type="button" aria-label="Play" hidden data-i="play"></button>
+<div class="vtop"><div class="vt"><h2 id="ct"></h2><p class="cl" id="cd"></p></div>
+<span class="badge owner" id="views"></span>
+<a class="btn cl" id="dlb" href="#" hidden style="text-decoration:none">Download</a>
+<button class="ib owner" id="vcopy" type="button" aria-label="Copy link" title="Copy link" data-i="copy"></button>
+<button class="ib owner" id="vmore" type="button" aria-label="More options" title="More options" data-i="more"></button>
+<button class="ib" id="vx" type="button" aria-label="Close" title="Close" data-i="x"></button></div>
+<div class="vbot"><input class="sc" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Seek">
+<div class="vrow"><button class="ib" id="pl" type="button" aria-label="Play" data-i="play"></button><button class="ib" id="pa" type="button" aria-label="Pause" data-i="pause"></button><button class="ib owner" id="st" type="button" aria-label="Stop" data-i="stop"></button>
 <span class="tm" id="tm">0:00 / 0:00</span>
 <select id="spd" aria-label="Speed"><option>1x</option><option>1.25x</option><option>1.5x</option><option>2x</option></select>
 <button class="ib" id="mu" type="button" aria-label="Mute" data-i="vol"></button><input class="vol" id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-<button class="ib" id="zo" type="button" aria-label="Zoom out" title="Zoom out" data-i="minus"></button><button class="ib" id="zl" type="button" aria-label="Reset zoom" title="Reset zoom" style="font-size:12px;min-width:44px">100%</button><button class="ib" id="zi" type="button" aria-label="Zoom in" title="Zoom in" data-i="plus"></button><button class="ib" id="fs" type="button" aria-label="Full screen" title="Full screen" data-i="fs"></button></div></div>
-<div class="opts owner">
-<label class="sl">Privacy <select id="vpriv"><option value="inherit">Same as folder</option><option value="private">Private</option><option value="link">Anyone with the link</option></select></label>
-<label class="sl">Folder <select id="vfold"></select></label>
-<label class="sw"><span>Allow download</span><input type="checkbox" id="dl" role="switch"></label>
-<label class="sl">Expires <select id="exp"><option value="0">Never</option><option value="7">7 Days</option><option value="30">30 Days</option></select><span class="badge warn" id="eb" hidden></span></label>
-<button class="cta" id="copy" type="button">Copy Link</button><button class="alt" id="thumb" type="button">Copy Email Thumbnail</button></div>
-<a class="cta cl" id="dlb" href="#" style="display:none;margin-top:12px">Download Video</a>
-</dialog>
+<button class="ib owner" id="zo" type="button" aria-label="Zoom out" title="Zoom out" data-i="minus"></button><button class="ib owner" id="zl" type="button" aria-label="Reset zoom" title="Reset zoom" style="font-size:12px;min-width:44px">100%</button><button class="ib owner" id="zi" type="button" aria-label="Zoom in" title="Zoom in" data-i="plus"></button></div></div>
+<div class="vprog"><b id="vpg"></b></div>
+</div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt">Choose your plan</h2><p>Prototype: no payment is taken yet.</p></div><button class="ib" id="dx" type="button" aria-label="Close" data-i="x"></button></div><div class="pg" id="pg"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -282,14 +304,13 @@ if(r.thumb){const b=new Image();b.alt="";b.src=r.thumb;b.className="bg";const im
 const pb=mk("button","p");pb.type="button";pb.setAttribute("aria-label","Play "+r.title+" here");pb.innerHTML=IC.play;pb.onclick=e=>{e.stopPropagation();stopPrev();openV(r.id,true)};
 th.append(pb,mk("span","d",fmtT(r.dur)));
 if(!cv){const p=pub(r);th.append(mk("span","tg "+(p?"pub":"prv"),p?"Link":"Private"))}
-const act=mk("div","act"),ex=mk("button");ex.type="button";ex.title="Expand and full screen";ex.setAttribute("aria-label","Expand "+r.title);ex.innerHTML=IC.fs;ex.onclick=e=>{e.stopPropagation();openV(r.id)};act.append(ex);
+const act=mk("div","act");
 if(!cv){const mo=mk("button");mo.type="button";mo.title="More options";mo.setAttribute("aria-label","Options for "+r.title);mo.innerHTML=IC.more;mo.onclick=e=>{e.stopPropagation();const b=mo.getBoundingClientRect();menuV(r,b.left,b.bottom+4)};act.append(mo)}
 th.append(act);
 const nm=mk("div","nm",r.title);nm.title=r.title;
 const mt=mk("div","mt2");mt.append(fmtSize(r.size)+" · ",mk("span","mv",r.views)," views");
 c.append(th,nm,mt);
-c.onclick=()=>{document.querySelectorAll(".tl.sel").forEach(x=>x.classList.remove("sel"));c.classList.add("sel")};
-c.ondblclick=()=>openV(r.id);
+c.onclick=()=>{stopPrev();openV(r.id,true)};
 c.addEventListener("mouseenter",()=>{if(matchMedia("(hover:hover)").matches){clearTimeout(hT);hT=setTimeout(()=>preview(r,th),300)}});
 c.addEventListener("mouseleave",stopPrev);
 c.onkeydown=e=>{if(e.target!==c)return;if(e.key==="Enter")openV(r.id);if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();const b=c.getBoundingClientRect();menuV(r,b.left+20,b.top+20)}};
@@ -343,12 +364,16 @@ const w=ctx.offsetWidth,h=ctx.offsetHeight;
 ctx.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";ctx.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px";
 const fb=ctx.querySelector("button");if(fb)fb.focus()}
 const PV=[["inherit","Same as folder"],["private","Private"],["link","Anyone with the link"]],FP=[["private","Private"],["link","Anyone with the link"]];
-function menuV(r,x,y){
-const it=[{l:"Open and expand",f:()=>openV(r.id,true)},{l:"Rename",f:()=>renameR(r)},{l:"Copy link",f:()=>copyLink(r)},"-",{h:"Privacy"}];
-PV.forEach(o=>it.push({l:o[1],ck:r.priv===o[0],f:()=>{r.priv=o[0];save(r);render()}}));
+function menuV(r,x,y,inV){
+const it=[];
+if(!inV)it.push({l:"Open full screen",f:()=>openV(r.id,true)},{l:"Rename",f:()=>renameR(r)});
+it.push({l:"Copy link",f:()=>copyLink(r)},{l:"Copy email thumbnail",f:()=>copyThumb(r)},"-",{h:"Privacy"});
+PV.forEach(o=>it.push({l:o[1],ck:r.priv===o[0],f:()=>{r.priv=o[0];save(r);if(!inV)render()}}));
+it.push("-",{h:"Downloads and expiry"},{l:"Allow download",ck:!!r.dl,f:()=>{r.dl=!r.dl;save(r);if(inV)$("#dlb").hidden=!r.dl}});
+[[0,"Link never expires"],[7,"Expires in 7 days"],[30,"Expires in 30 days"]].forEach(o=>it.push({l:o[1],ck:(r.exp||0)===o[0],f:()=>{r.exp=o[0];r.expAt=o[0]?Date.now()+o[0]*864e5:0;save(r)}}));
 it.push("-",{h:"Move to"},{l:"Home (no folder)",ck:!r.folder,f:()=>moveTo(r.id,"")});
 folders.forEach(f=>it.push({l:f.name,ck:r.folder===f.id,f:()=>moveTo(r.id,f.id)}));
-it.push("-",{l:"Delete",dn:1,confirm:"Confirm Delete?",f:()=>delReel(r)});
+it.push("-",{l:"Delete",dn:1,confirm:"Confirm Delete?",f:()=>{if(inV)closeV();delReel(r)}});
 showMenu(x,y,it)}
 function menuF(f,x,y){
 const it=[{l:"Open folder",f:()=>{curF=f.id;render()}},{l:"Rename",f:()=>renameF(f)},"-",{h:"Folder privacy"}];
@@ -366,50 +391,59 @@ ctx.oncontextmenu=e=>e.preventDefault();
 document.addEventListener("click",hideMenu);document.addEventListener("keydown",e=>{if(e.key==="Escape")hideMenu()});
 addEventListener("resize",hideMenu);addEventListener("scroll",hideMenu,true);
 async function migrate(){let ch=0;for(const r of reels){if(r.ar)continue;const p=await probe(r.blob);if(p.t)r.thumb=p.t;r.ar=p.ar||1;save(r);ch=1}if(ch)render()}
+const R=()=>reels.find(r=>r.id===openId);
+let ctT,fsOn=false,wasOn=false,zoom=1,px=0,py=0,drag=null,moved=false;
+const vw=$("#vw"),play=()=>{if(openId)v.play().catch(()=>{})};
+function showCtl(){vw.classList.add("on");clearTimeout(ctT);ctT=setTimeout(()=>vw.classList.remove("on"),3000)}
 function openV(id,auto){
 const r=reels.find(x=>x.id===id);if(!r)return;
 stopPrev();if(vurl)URL.revokeObjectURL(vurl);setZ(1);
-openId=id;vurl=URL.createObjectURL(r.blob);v.src=vurl;$("#big").hidden=false;$("#scrub").value=0;$("#tm").textContent="0:00 / "+fmtT(r.dur);
-$("#views").textContent=r.views+" Views";$("#vpriv").value=r.priv;$("#dl").checked=r.dl;$("#exp").value=String(r.exp);
-const eb=$("#eb");eb.hidden=!r.exp;eb.textContent="Expires in "+r.exp+" days";
-const vf=$("#vfold");vf.textContent="";[["","No folder"],...folders.map(f=>[f.id,f.name])].forEach(o=>{const op=mk("option",null,o[1]);op.value=o[0];vf.append(op)});vf.value=r.folder||"";
-$("#ct").textContent=r.title;$("#cd").textContent="Uploaded "+new Date(r.added).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
-const b=$("#dlb");b.style.display=r.dl?"block":"none";b.href=vurl;b.download=r.title;
-$("#vw").showModal();if(auto)v.play().catch(()=>{})}
-const R=()=>reels.find(r=>r.id===openId);
-$("#vw").onclose=()=>{v.pause();v.removeAttribute("src");if(vurl)URL.revokeObjectURL(vurl);vurl=null;openId=null;render()};
-$("#vx").onclick=()=>$("#vw").close();
-$("#vw").onclick=e=>{if(e.target===$("#vw"))$("#vw").close()};
-const play=()=>{if(openId)v.play()};
+openId=id;vurl=URL.createObjectURL(r.blob);v.src=vurl;
+$("#scrub").value=0;$("#vpg").style.width="0";$("#tm").textContent="0:00 / "+fmtT(r.dur);
+$("#ct").textContent=r.title;$("#views").textContent=r.views+" Views";
+$("#cd").textContent="Uploaded "+new Date(r.added).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+const b=$("#dlb");b.hidden=!r.dl;b.href=vurl;b.download=r.title;
+vw.hidden=false;document.body.style.overflow="hidden";showCtl();
+if(vw.requestFullscreen)vw.requestFullscreen().then(()=>{fsOn=true}).catch(()=>{});
+if(auto)play();else $("#big").hidden=false;
+$("#vx").focus({preventScroll:true})}
+function closeV(){
+if(!openId)return;
+v.pause();v.removeAttribute("src");v.load();if(vurl)URL.revokeObjectURL(vurl);vurl=null;openId=null;
+vw.hidden=true;document.body.style.overflow="";clearTimeout(ctT);vw.classList.remove("on");
+if(document.fullscreenElement){fsOn=false;document.exitFullscreen().catch(()=>{})}
+render()}
+$("#vx").onclick=closeV;
+$("#vcopy").onclick=()=>{const r=R();if(r)copyLink(r)};
+$("#vmore").onclick=e=>{e.stopPropagation();const r=R(),b=e.currentTarget.getBoundingClientRect();if(r)menuV(r,b.left-200,b.bottom+6,true)};
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){setZ(1);if(fsOn&&openId){fsOn=false;closeV()}}});
+document.addEventListener("keydown",e=>{if(!openId)return;
+if(e.key==="Escape"){if($("#ctx").hidden)closeV()}
+else if(e.key===" "&&!/^(BUTTON|INPUT|SELECT|A)$/.test(e.target.tagName)){e.preventDefault();v.paused?play():v.pause();showCtl()}
+else showCtl()});
+vw.addEventListener("mousemove",showCtl);
+vw.addEventListener("pointerdown",()=>{wasOn=vw.classList.contains("on")});
+$("#stage").addEventListener("click",()=>{if(moved){moved=false;return}if(!wasOn){showCtl();return}v.paused?play():v.pause();showCtl()});
 $("#pl").onclick=$("#big").onclick=play;$("#pa").onclick=()=>v.pause();$("#st").onclick=()=>{v.pause();v.currentTime=0};
-v.onclick=()=>{if(moved){moved=false;return}v.paused?play():v.pause()};
 v.onloadedmetadata=()=>{$("#tm").textContent="0:00 / "+fmtT(v.duration)};
 v.onplay=()=>{$("#big").hidden=true;const r=R();if(r)count(r)};
 v.onpause=()=>{$("#big").hidden=!openId};
-v.ontimeupdate=()=>{const d=v.duration||0;$("#scrub").value=d?v.currentTime/d*1000:0;$("#tm").textContent=fmtT(v.currentTime)+" / "+fmtT(d)};
+v.ontimeupdate=()=>{const d=v.duration||0,p=d?v.currentTime/d:0;$("#scrub").value=p*1000;$("#vpg").style.width=p*100+"%";$("#tm").textContent=fmtT(v.currentTime)+" / "+fmtT(d)};
 $("#scrub").oninput=e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration};
 $("#spd").onchange=e=>{v.playbackRate=parseFloat(e.target.value)};
 $("#vol").oninput=e=>{v.volume=e.target.value;v.muted=false;$("#mu").innerHTML=IC.vol};
 $("#mu").onclick=()=>{v.muted=!v.muted;$("#mu").innerHTML=v.muted?IC.mute:IC.vol};
-$("#fs").onclick=()=>{const p=$("#player");if(document.fullscreenElement)document.exitFullscreen();else if(p.requestFullscreen)p.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
-document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement,b=$("#fs");b.innerHTML=on?IC.fsx:IC.fs;b.title=on?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title);if(!on)setZ(1)});
-let zoom=1,px=0,py=0,drag=null,moved=false;
 const applyZ=()=>{v.style.transform="translate("+px+"px,"+py+"px) scale("+zoom+")";$("#zl").textContent=Math.round(zoom*100)+"%";$("#stage").style.cursor=zoom>1?"grab":""};
 const setZ=z=>{zoom=Math.min(3,Math.max(.5,z));if(zoom<=1){px=py=0}applyZ()};
 $("#zi").onclick=()=>setZ(zoom+.25);$("#zo").onclick=()=>setZ(zoom-.25);$("#zl").onclick=()=>setZ(1);
 $("#stage").addEventListener("pointerdown",e=>{moved=false;if(zoom>1&&e.target===v){drag={x:e.clientX-px,y:e.clientY-py};$("#stage").setPointerCapture(e.pointerId)}});
 $("#stage").addEventListener("pointermove",e=>{if(drag){px=e.clientX-drag.x;py=e.clientY-drag.y;moved=true;applyZ()}});
 $("#stage").addEventListener("pointerup",()=>{drag=null});
-
-$("#vpriv").onchange=e=>{const r=R();if(r){r.priv=e.target.value;save(r)}};
-$("#vfold").onchange=e=>{const r=R();if(r){r.folder=e.target.value||null;save(r)}};
-$("#dl").onchange=e=>{const r=R();if(r){r.dl=e.target.checked;save(r);$("#dlb").style.display=r.dl?"block":"none"}};
-$("#exp").onchange=e=>{const r=R();if(r){r.exp=+e.target.value;r.expAt=r.exp?Date.now()+r.exp*864e5:0;save(r);const eb=$("#eb");eb.hidden=!r.exp;eb.textContent="Expires in "+r.exp+" days"}};
-$("#copy").onclick=()=>{const r=R();if(r)copyLink(r)};
-$("#thumb").onclick=async()=>{const r=R();if(!r||!r.thumb)return toast("No thumbnail yet");
-try{const im=new Image();im.src=r.thumb;await im.decode();const c=document.createElement("canvas");const W=im.naturalWidth,H=im.naturalHeight,K=Math.min(W,H)/270*34;c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0);
+async function copyThumb(r){
+if(!r.thumb)return toast("No thumbnail yet");
+try{const im=new Image();im.src=r.thumb;await im.decode();const W=im.naturalWidth,H=im.naturalHeight,K=Math.min(W,H)/270*34,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0);
 x.fillStyle="#C6FF00";x.beginPath();x.arc(W/2,H/2,K,0,7);x.fill();x.fillStyle="#0B0D10";x.beginPath();x.moveTo(W/2-K*.32,H/2-K*.56);x.lineTo(W/2-K*.32,H/2+K*.56);x.lineTo(W/2+K*.55,H/2);x.fill();
-const b=await new Promise(o=>c.toBlob(o,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("Email thumbnail copied")}catch(e){toast("Couldn't copy the thumbnail")}};
+const b=await new Promise(o=>c.toBlob(o,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("Email thumbnail copied")}catch(e){toast("Couldn't copy the thumbnail")}}
 const drop=$("#drop"),file=$("#file");
 $("#sel").onclick=e=>{e.stopPropagation();file.click()};drop.onclick=()=>file.click();
 file.onchange=()=>{add(file.files);file.value=""};
