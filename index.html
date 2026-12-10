@@ -280,7 +280,7 @@ const again=()=>{if(wait||!pv||pv.v!==vd)return;n++;if(n>=3){stopPrev();return}w
 vd.ontimeupdate=()=>{if(vd.currentTime>=st+3)again()};vd.onended=again;
 th.insertBefore(vd,th.querySelector(".p"))}
 function copyLink(r){if(!pub(r)){toast("Set this reel to Anyone with the link first");return}
-navigator.clipboard.writeText(location.href.split("#")[0]+"#v-"+r.id).then(()=>toast("Link copied"),()=>toast("Couldn't copy the link"))}
+(navigator.clipboard?navigator.clipboard.writeText(location.href.split("#")[0]+"#v-"+r.id):Promise.reject()).then(()=>toast("Link copied"),()=>toast("Couldn't copy the link"))}
 function del(r,b){
 if(!b.classList.contains("ask")){b.classList.add("ask");b.textContent="Confirm Delete?";setTimeout(()=>{b.classList.remove("ask");b.textContent="Delete"},3000);return}
 reels=reels.filter(x=>x.id!==r.id);try{if(db)tx("readwrite",s=>s.delete(r.id)).catch(()=>{})}catch(e){}
@@ -424,7 +424,7 @@ vw.hidden=true;document.body.style.overflow="";clearTimeout(ctT);vw.classList.re
 if(document.fullscreenElement){fsOn=false;document.exitFullscreen().catch(()=>{})}
 render()}
 $("#vx").onclick=closeV;
-$("#vcp").onclick=()=>{const r=R();if(r)copyLink(r)};$("#vdl").onclick=e=>{const r=R();if(r)dlMenu(r,e.currentTarget)};
+$("#vcp").onclick=()=>{const r=R();if(r)copyLink(r)};$("#vdl").onclick=e=>{e.stopPropagation();const r=R();if(r)dlMenu(r,e.currentTarget)};
 $("#vmore").onclick=e=>{e.stopPropagation();const r=R(),b=e.currentTarget.getBoundingClientRect();if(r)menuV(r,b.left-200,b.bottom+6,true)};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement){setZ(1);if(fsOn&&openId){fsOn=false;closeV()}}});
 document.addEventListener("keydown",e=>{if(!openId)return;
