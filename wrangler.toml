@@ -1,0 +1,21 @@
+name = "sendreel-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "sendreel-media"      # must match the R2 bucket you create
+
+[vars]
+SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co"
+R2_ACCOUNT_ID = "YOUR_CLOUDFLARE_ACCOUNT_ID"
+R2_BUCKET_NAME = "sendreel-media"
+APP_ORIGIN = "https://sendreel.vercel.app"   # your Vercel website address(es), comma-separated, used for CORS
+
+[triggers]
+crons = ["0 3 * * *"]   # nightly cleanup of abandoned uploads
+
+# Secrets (set with `npx wrangler secret put NAME`, never commit them):
+#   SUPABASE_SERVICE_ROLE_KEY  the Supabase SECRET key (Project Settings > API Keys)
+#   R2_ACCESS_KEY_ID           R2 API token access key
+#   R2_SECRET_ACCESS_KEY       R2 API token secret
