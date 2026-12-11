@@ -182,6 +182,11 @@ body.cv .sw,body.cv .acct,body.cv .quota,body.cv .tb,body.cv .mt2{display:none!i
 .cact{display:flex;gap:8px;margin-top:8px}
 .cbtn{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--tx);font-size:13px;font-weight:600}
 .cbtn.dl{background:var(--lime);color:#0B0D10;border:0}
+#adlg{width:min(420px,calc(100vw - 24px))}
+.aform{display:grid;gap:10px}
+.aform input{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:15px}
+.lnk{background:none;border:0;color:var(--mu);text-decoration:underline;font-size:13px;justify-self:start;padding:0}
+.aerr{color:var(--coral);margin:0;min-height:1.2em;font-size:13px}
 </style></head>
 <body>
 <header class="top">
@@ -191,7 +196,7 @@ body.cv .sw,body.cv .acct,body.cv .quota,body.cv .tb,body.cv .mt2{display:none!i
 <button class="ghost" id="exit" type="button">Exit preview</button>
 <label class="sw"><span>Client View Mode</span><input type="checkbox" id="cv" role="switch"></label>
 <div class="acct"><button class="av" id="av" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" data-i="user"></button>
-<div class="menu" id="menu" role="menu" hidden><button role="menuitem">Account Settings</button><button role="menuitem">Plans &amp; Billing</button><button role="menuitem">Sign Out</button></div></div>
+<div class="menu" id="menu" role="menu" hidden><div id="m-who" style="padding:8px 12px;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis">Not signed in</div><button role="menuitem" id="m-in" data-auth="1">Sign in or create account</button><button role="menuitem">Plans &amp; Billing</button><button role="menuitem" id="m-out" data-auth="1" hidden>Sign out</button></div></div>
 </div></header>
 <div class="ws">
 <aside class="side" aria-label="Upload">
@@ -228,6 +233,8 @@ body.cv .sw,body.cv .acct,body.cv .quota,body.cv .tb,body.cv .mt2{display:none!i
 <div class="vprog"><b id="vpg"></b></div>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt">Choose your plan</h2><p>Prototype: no payment is taken yet.</p></div><button class="ib" id="dx" type="button" aria-label="Close" data-i="x"></button></div><div class="pg" id="pg"></div></dialog>
+<dialog id="adlg" aria-labelledby="at"><div class="dh"><div><h2 id="at">Welcome to SendReel</h2><p>Sign in to keep your account. Reels are still saved in this browser until cloud storage is connected.</p></div><button class="ib" id="acl" type="button" aria-label="Close" data-i="x"></button></div>
+<form id="af" class="aform"><input id="aem" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password (6 or more characters)" aria-label="Password"><button class="cta" type="submit">Sign in</button><button class="alt" id="asu" type="button">Create account</button><button class="alt" id="agg" type="button">Continue with Google</button><button class="lnk" id="afp" type="button">Forgot password?</button><p class="aerr" id="aerr" role="alert"></p></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s),v=$("#v"),G=1024**3,MB=1024**2;
@@ -494,10 +501,42 @@ const menu=$("#menu"),av=$("#av");
 av.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;av.setAttribute("aria-expanded",!menu.hidden)};
 document.addEventListener("click",()=>{menu.hidden=true;av.setAttribute("aria-expanded","false")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu.hidden=true});
-menu.onclick=e=>{if(e.target.matches("button")){if(e.target.textContent.startsWith("Plans"))openPlans();else toast("Coming with the login backend")}};
+menu.onclick=e=>{if(e.target.matches("button")&&!e.target.dataset.auth){if(e.target.textContent.startsWith("Plans"))openPlans();else toast("Coming with the login backend")}};
 (async()=>{
 try{db=await openDb();reels=(await tx("readonly",s=>s.getAll())||[]).sort((a,b)=>b.added-a.added);reels.forEach(r=>{if(!r.priv)r.priv="inherit";if(r.folder===undefined)r.folder=null})}catch(e){db=null;toast("Storage unavailable: reels last this session only")}
 const h=location.hash;
 if(h.startsWith("#v-")){const r=reels.find(x=>x.id===h.slice(3));only=r?r.id:"none";setCV(true,false);if(r&&pub(r))openV(r.id);else toast("This SendReel link is private, expired or removed")}
 else{render();migrate()}})();
+</script>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+// ---- Paste your Supabase project details between the quotes (Project Settings > API Keys).
+// The URL and the PUBLISHABLE key are meant to be public. Never paste the secret key here.
+const SB_URL="https://vdxyybjpyprebatvygrs.supabase.co",SB_KEY="sb_publishable_CU2x-5VYsKu0E1oyLRR6Yw_kqJjj4HR";
+// ----
+const q=s=>document.querySelector(s),say=m=>{q("#aerr").textContent=m||""};
+const sb=SB_URL&&SB_KEY?createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce"}}):null;
+const icon=q("#av").innerHTML,tst=m=>{if(typeof toast==="function")toast(m)};
+const need=()=>{if(sb)return false;say("Sign-in isn't connected yet. The Supabase project details still need to be added to the website.");return true};
+const msg=e=>{const m=((e&&e.message)||"").toLowerCase();
+return m.includes("invalid login")?"Wrong email or password.":
+m.includes("already registered")||m.includes("already been registered")?"That email already has an account. Press Sign in.":
+m.includes("password")&&(m.includes("6")||m.includes("short")||m.includes("weak"))?"Use a password with 6 or more characters.":
+m.includes("not enabled")||m.includes("unsupported provider")?"This sign-in method isn't switched on yet.":
+m.includes("not confirmed")?"Check your email and confirm your address, then sign in.":
+m.includes("rate limit")||m.includes("too many")?"Too many tries. Wait a minute and try again.":
+m.includes("fetch")||m.includes("network")?"No connection. Check your internet and try again.":
+((e&&e.message)||"Something went wrong.")};
+const done=m=>{q("#adlg").close();q("#apw").value="";tst(m)};
+const em=()=>q("#aem").value.trim(),pw=()=>q("#apw").value;
+if(sb)sb.auth.onAuthStateChange((_ev,session)=>{const u=session&&session.user;window.SRUser=u||null;
+q("#m-who").textContent=u?u.email:"Not signed in";q("#m-in").hidden=!!u;q("#m-out").hidden=!u;
+const av=q("#av");if(u){av.textContent=(u.email||"?")[0].toUpperCase();av.style.fontWeight="700"}else{av.innerHTML=icon;av.style.fontWeight=""}});
+q("#m-in").onclick=()=>{say("");q("#adlg").showModal()};
+q("#m-out").onclick=async()=>{if(sb)await sb.auth.signOut();tst("Signed out")};
+q("#acl").onclick=()=>q("#adlg").close();
+q("#af").onsubmit=async e=>{e.preventDefault();say("");if(need())return;const {error}=await sb.auth.signInWithPassword({email:em(),password:pw()});if(error)say(msg(error));else done("Signed in")};
+q("#asu").onclick=async()=>{say("");if(need())return;const {data,error}=await sb.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin}});if(error)return say(msg(error));if(data.session)done("Account created");else say("Check your email to confirm your account, then sign in.")};
+q("#agg").onclick=async()=>{say("");if(need())return;const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}});if(error)say(msg(error))};
+q("#afp").onclick=async()=>{if(!em())return say("Type your email first.");if(need())return;const {error}=await sb.auth.resetPasswordForEmail(em(),{redirectTo:location.origin});say(error?msg(error):"Reset link sent. Check your email.")};
 </script></body></html>
