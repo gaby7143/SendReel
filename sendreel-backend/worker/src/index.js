@@ -1,10 +1,10 @@
-// SendReel API: Cloudflare Worker. Auth = Firebase, database = Firestore, files = R2.
+// SendReel API: Cloudflare Worker. Auth and database = Supabase, files = R2.
 import { AwsClient } from "aws4fetch";
-import { verifyIdToken, Fs } from "./firebase.js";
+import { Sb } from "./supabase.js";
 
 const MB = 1024 ** 2, G = 1024 ** 3;
-// Storage per plan. Free = 100 MB. Premium's 200 GB is a placeholder: set your real number.
-const PLANS = { free: { limit: 100 * MB }, pro: { limit: 50 * G }, premium: { limit: 200 * G } };
+// Storage per plan (bytes). rank 1+ = Pro features (folders, expiry and download control), rank 2+ = Premium, rank 3 = Studio.
+const PLANS = { free: { limit: 200 * MB, rank: 0 }, pro: { limit: 100 * G, rank: 1 }, premium: { limit: 400 * G, rank: 2 }, studio: { limit: 1024 * G, rank: 3 } };
 const MAX_FILE = 4.9 * G;            // R2 single upload limit is just under 5 GiB
 const TYPES = ["video/mp4", "video/quicktime", "video/webm"];
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -12,6 +12,8 @@ const slug = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => ALPHA
 const str = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const rankOf = u => (PLANS[u && u.plan] || PLANS.free).rank;
+const need = (u, rank, msg) => { if (rankOf(u) < rank) throw new HttpError(403, msg + " Upgrade your plan."); };
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", ...h } });
 const cors = (env, req) => {
   // APP_ORIGIN can hold several website addresses separated by commas (your Vercel URL and custom domain)
@@ -45,7 +47,7 @@ export default {
 };
 
 async function route(req, env, h) {
-  const p = new URL(req.url).pathname, m = req.method, fs = new Fs(env);
+  const p = new URL(req.url).pathname, m = req.method, fs = new Sb(env);
   let x;
   if (p === "/api/health") return json({ ok: true }, 200, h);
   if ((x = p.match(/^\/s\/([a-z0-9]{8})(\/media|\/view|\/thumb)?$/))) return share(req, env, fs, x[1], x[2] || "", h);
@@ -53,8 +55,9 @@ async function route(req, env, h) {
 
   const token = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
   if (!token) throw new HttpError(401, "Sign in required");
-  let claims; try { claims = await verifyIdToken(token, env.FIREBASE_PROJECT_ID); } catch { throw new HttpError(401, "Sign in again"); }
-  const uid = claims.sub, user = await ensureUser(fs, uid, claims.email);
+  const au = await fs.user(token).catch(() => null);
+  if (!au || !au.id) throw new HttpError(401, "Sign in again");
+  const uid = au.id, user = await ensureUser(fs, uid, au.email);
   const limit = (PLANS[user.plan] || PLANS.free).limit, aws = client(env);
   const own = d => { if (!d || d.ownerId !== uid) throw new HttpError(404, "Not found"); return d; };
   const body = ["POST", "PATCH"].includes(m) ? await req.json().catch(() => ({})) : {};
@@ -114,9 +117,9 @@ async function route(req, env, h) {
       const u = {};
       if ("title" in body) { const t = str(body.title, 120); if (!t) throw new HttpError(400, "Name can't be empty"); u.title = t; }
       if ("privacy" in body) { if (!["inherit", "private", "link"].includes(body.privacy)) throw new HttpError(400, "Bad privacy value"); u.privacy = body.privacy; }
-      if ("allowDownload" in body) u.allowDownload = !!body.allowDownload;
-      if ("expiresInDays" in body) { const d = +body.expiresInDays; if (![0, 7, 30].includes(d)) throw new HttpError(400, "Bad expiry"); u.expiresAt = d ? Date.now() + d * 864e5 : null; }
-      if ("folderId" in body) { if (body.folderId) u.folderId = own(await fs.get("folders", body.folderId)).id; else u.folderId = null; }
+      if ("allowDownload" in body) { need(user, 1, "Download protection is a Pro feature."); u.allowDownload = !!body.allowDownload; }
+      if ("expiresInDays" in body) { need(user, 1, "Link expiry control is a Pro feature."); const d = +body.expiresInDays; if (![0, 1, 7, 30].includes(d)) throw new HttpError(400, "Bad expiry"); u.expiresAt = d ? Date.now() + d * 864e5 : null; }
+      if ("folderId" in body) { if (body.folderId) { need(user, 1, "Folders are a Pro feature."); u.folderId = own(await fs.get("folders", body.folderId)).id; } else u.folderId = null; }
       if (!Object.keys(u).length) throw new HttpError(400, "Nothing to update");
       await fs.update("reels", r.id, u); return json({ ok: true }, 200, h);
     }
@@ -128,6 +131,7 @@ async function route(req, env, h) {
   }
 
   if (p === "/api/folders" && m === "POST") {
+    need(user, 1, "Folders are a Pro feature.");
     const name = str(body.name, 40); if (!name) throw new HttpError(400, "Name your folder");
     const privacy = body.privacy === "link" ? "link" : "private";
     let id, ok = false;
@@ -160,15 +164,18 @@ async function share(req, env, fs, id, sub, h) {
   if (!r || r.status !== "ready") throw gone;
   let privacy = r.privacy;
   if (privacy === "inherit") { const f = r.folderId ? await fs.get("folders", r.folderId) : null; privacy = f ? f.privacy : "private"; }
-  if (privacy !== "link" || (r.expiresAt && r.expiresAt < Date.now())) throw gone;
+  // Free plan: links always expire 7 days after upload and downloads cannot be locked. Pro and up control both.
+  const owner = await fs.get("users", r.ownerId), rk = rankOf(owner);
+  const expiresAt = rk >= 1 ? r.expiresAt : r.createdAt + 7 * 864e5, dlOk = rk >= 1 ? r.allowDownload : true;
+  if (privacy !== "link" || (expiresAt && expiresAt < Date.now())) throw gone;
   if (sub === "/view") { if (req.method !== "POST") throw new HttpError(405, "Use POST"); await fs.inc("reels", id, "views", 1); return json({ ok: true }, 200, h); }
   if (sub === "/thumb") return stream(env, r.thumbKey, req, h, "image/jpeg");
   if (sub === "/media") {
     const dl = new URL(req.url).searchParams.get("download") === "1";
-    if (dl && !r.allowDownload) throw new HttpError(403, "Downloads are turned off for this video");
+    if (dl && !dlOk) throw new HttpError(403, "Downloads are turned off for this video");
     return stream(env, r.r2Key, req, h, r.type, dl ? r.title : null);
   }
-  return json({ title: r.title, durationSec: r.durationSec, aspectRatio: r.aspectRatio, allowDownload: !!r.allowDownload, createdAt: r.createdAt, views: r.views }, 200, h);
+  return json({ title: r.title, durationSec: r.durationSec, aspectRatio: r.aspectRatio, allowDownload: !!dlOk, createdAt: r.createdAt, views: r.views }, 200, h);
 }
 
 // Streams a file from R2 with HTTP Range support so video seeking works
@@ -192,7 +199,7 @@ async function stream(env, key, req, h, type, dlName) {
 
 // Nightly: remove uploads that were never completed (older than 24 hours)
 async function cleanup(env) {
-  const fs = new Fs(env), cut = Date.now() - 864e5;
+  const fs = new Sb(env), cut = Date.now() - 864e5;
   for (const r of await fs.query("reels", [["status", "EQUAL", "uploading"]], 500)) {
     if (r.createdAt < cut) { await env.BUCKET.delete([r.r2Key, r.thumbKey]); await fs.del("reels", r.id); }
   }

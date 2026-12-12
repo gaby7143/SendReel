@@ -1,6 +1,6 @@
 [
   {
-    "AllowedOrigins": ["https://YOUR-PROJECT.vercel.app", "http://localhost:8788"],
+    "AllowedOrigins": ["https://sendreel.vercel.app", "http://localhost:8788"],
     "AllowedMethods": ["GET", "PUT", "HEAD"],
     "AllowedHeaders": ["content-type"],
     "ExposeHeaders": ["ETag"],

@@ -1,17 +1,18 @@
 // Browser client for the SendReel API. The app's screens call these instead of IndexedDB.
-import { API, FIREBASE } from "./config.js";
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { API, SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-const auth = getAuth(initializeApp(FIREBASE));
-export const onUser = cb => onAuthStateChanged(auth, cb);
-export const signUp = (email, pw) => createUserWithEmailAndPassword(auth, email, pw);
-export const signIn = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
-export const googleSignIn = () => signInWithPopup(auth, new GoogleAuthProvider());
-export const logOut = () => signOut(auth);
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "pkce" } });
+export const onUser = cb => sb.auth.onAuthStateChange((_e, session) => cb(session ? session.user : null));
+export const signUp = (email, password) => sb.auth.signUp({ email, password });
+export const signIn = (email, password) => sb.auth.signInWithPassword({ email, password });
+export const googleSignIn = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin } });
+export const logOut = () => sb.auth.signOut();
 
 async function call(path, method = "GET", body) {
-  const t = await auth.currentUser.getIdToken();
+  const { data } = await sb.auth.getSession();
+  const t = data.session && data.session.access_token;
+  if (!t) throw Object.assign(new Error("Sign in first"), { status: 401 });
   const r = await fetch(API + path, { method, headers: { authorization: "Bearer " + t, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || "Request failed"), { status: r.status, upgrade: !!j.upgrade });
