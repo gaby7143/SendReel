@@ -651,6 +651,8 @@ q("#m-out").onclick=async()=>{if(sb)await sb.auth.signOut();tst("Signed out")};
 q("#acl").onclick=()=>q("#adlg").close();
 q("#af").onsubmit=async e=>{e.preventDefault();say("");if(need())return;const {error}=await sb.auth.signInWithPassword({email:em(),password:pw()});if(error)say(msg(error));else done("Signed in")};
 q("#asu").onclick=async()=>{say("");if(need())return;const {data,error}=await sb.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin}});if(error)return say(msg(error));if(data.session)done("Account created");else say("Check your email to confirm your account, then sign in.")};
-q("#agg").onclick=async()=>{say("");if(need())return;const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}});if(error)say(msg(error))};
+q("#agg").onclick=async()=>{say("");if(need())return;
+try{const st=await fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_KEY}}).then(r=>r.json());if(st&&st.external&&st.external.google===false)return say("Google sign-in is switched off in Supabase. Turn it on under Authentication > Sign In / Providers > Google, and press Save.")}catch(e){}
+const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}});if(error)say(msg(error))};
 q("#afp").onclick=async()=>{if(!em())return say("Type your email first.");if(need())return;const {error}=await sb.auth.resetPasswordForEmail(em(),{redirectTo:location.origin});say(error?msg(error):"Reset link sent. Check your email.")};
 </script></body></html>
