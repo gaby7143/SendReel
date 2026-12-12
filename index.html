@@ -187,6 +187,39 @@ body.cv .sw,body.cv .acct,body.cv .quota,body.cv .tb,body.cv .mt2{display:none!i
 .aform input{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:15px}
 .lnk{background:none;border:0;color:var(--mu);text-decoration:underline;font-size:13px;justify-self:start;padding:0}
 .aerr{color:var(--coral);margin:0;min-height:1.2em;font-size:13px}
+#dlg{width:min(940px,calc(100vw - 24px));padding:28px}
+#dlg .dh h2{font-size:28px}
+.pg{gap:16px;margin-top:8px}
+.pc{padding:22px 20px;gap:12px}
+.pc.pop{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime),0 0 30px rgba(198,255,0,.08)}
+.pc h3{font-size:18px;font-weight:600}
+.pc .pp{font-size:40px;font-weight:700;line-height:1}.pc .pp small{font-size:14px}
+.pc .sub{color:var(--lime);font-size:11px;font-weight:700;letter-spacing:.06em;margin-top:2px}
+.pc ul{gap:10px;color:var(--tx);font-size:14px;margin-bottom:14px}
+.pc li:before{color:var(--mu)}.pc.pop li:before{color:var(--lime)}
+.pc button{width:100%}
+.pc button.out{border:1px solid var(--tx);background:none;color:var(--tx)}
+.tag{top:-12px;left:50%;right:auto;transform:translateX(-50%);padding:3px 12px;white-space:nowrap}
+.studio{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:16px;padding:20px;border:1px dashed #3A4350;border-radius:16px;background:var(--bg)}
+.studio .sl1{flex:1 1 320px;min-width:0}
+.studio h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.studio .bd{background:var(--lime);color:#0B0D10;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
+.studio p{margin:6px 0 0;color:var(--mu);font-size:14px}
+.studio .pr1{font-size:26px;font-weight:700}
+.studio button{border:1px solid var(--lime);color:var(--lime);background:none;border-radius:10px;padding:10px 16px;font-weight:600}
+.studio button:disabled{opacity:.6}
+#sldlg,#pwdlg{width:min(420px,calc(100vw - 24px))}
+#wsdlg{width:min(480px,calc(100vw - 24px))}
+.slrow{display:flex;align-items:center;border:1px solid var(--ln);border-radius:10px;background:var(--bg);overflow:hidden}
+.slrow span{padding:0 4px 0 12px;color:var(--mu);font-size:13px;white-space:nowrap}
+.slrow input{flex:1;min-width:0;border:0;background:none;border-radius:0;padding:12px 12px 12px 0;font-size:15px}
+.wsb{border:1px solid var(--ln);border-radius:12px;padding:14px;display:grid;gap:10px}
+.wsb h4{margin:0;font-size:14px;display:flex;align-items:center;gap:8px}
+.pl{background:var(--ln);border-radius:99px;font-size:11px;padding:2px 8px;font-weight:600}
+.wsb.locked{opacity:.65;cursor:pointer}.wsb.locked *{pointer-events:none}
+.wsl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wsl img{height:32px;max-width:120px;object-fit:contain;background:#000;border-radius:6px}
+.lki{color:var(--mu);display:inline-flex}
 </style></head>
 <body>
 <header class="top">
@@ -196,7 +229,7 @@ body.cv .sw,body.cv .acct,body.cv .quota,body.cv .tb,body.cv .mt2{display:none!i
 <button class="ghost" id="exit" type="button">Exit preview</button>
 <label class="sw"><span>Client View Mode</span><input type="checkbox" id="cv" role="switch"></label>
 <div class="acct"><button class="av" id="av" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" data-i="user"></button>
-<div class="menu" id="menu" role="menu" hidden><div id="m-who" style="padding:8px 12px;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis">Not signed in</div><button role="menuitem" id="m-in" data-auth="1">Sign in or create account</button><button role="menuitem">Plans &amp; Billing</button><button role="menuitem" id="m-out" data-auth="1" hidden>Sign out</button></div></div>
+<div class="menu" id="menu" role="menu" hidden><div id="m-who" style="padding:8px 12px;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis">Not signed in</div><button role="menuitem" id="m-in" data-auth="1">Sign in or create account</button><button role="menuitem" id="m-ws">Workspace settings</button><button role="menuitem">Plans &amp; Billing</button><button role="menuitem" id="m-out" data-auth="1" hidden>Sign out</button></div></div>
 </div></header>
 <div class="ws">
 <aside class="side" aria-label="Upload">
@@ -232,19 +265,39 @@ body.cv .sw,body.cv .acct,body.cv .quota,body.cv .tb,body.cv .mt2{display:none!i
 <button class="ib" id="vcp" type="button" aria-label="Copy link" title="Copy link" data-i="copy"></button><button class="ib" id="vdl" type="button" aria-label="Download" title="Download" data-i="dl" hidden></button></div></div>
 <div class="vprog"><b id="vpg"></b></div>
 </div>
-<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt">Choose your plan</h2><p>Prototype: no payment is taken yet.</p></div><button class="ib" id="dx" type="button" aria-label="Close" data-i="x"></button></div><div class="pg" id="pg"></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h2 id="dt">Choose your plan</h2><p>Scale your video sharing as your business grows</p></div><button class="ib" id="dx" type="button" aria-label="Close" data-i="x"></button></div><div class="pg" id="pg"></div><div class="studio" id="studio"></div><p class="note" style="margin-top:14px">Prototype: switching plans takes no payment yet.</p></dialog>
 <dialog id="adlg" aria-labelledby="at"><div class="dh"><div><h2 id="at">Welcome to SendReel</h2><p>Sign in to keep your account. Reels are still saved in this browser until cloud storage is connected.</p></div><button class="ib" id="acl" type="button" aria-label="Close" data-i="x"></button></div>
 <form id="af" class="aform"><input id="aem" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input id="apw" type="password" autocomplete="current-password" placeholder="Password (6 or more characters)" aria-label="Password"><button class="cta" type="submit">Sign in</button><button class="alt" id="asu" type="button">Create account</button><button class="alt" id="agg" type="button">Continue with Google</button><button class="lnk" id="afp" type="button">Forgot password?</button><p class="aerr" id="aerr" role="alert"></p></form></dialog>
+<dialog id="sldlg" aria-labelledby="slt"><div class="dh"><div><h2 id="slt">Custom video link</h2><p>Make a clean link your client will remember.</p></div><button class="ib" id="slx" type="button" aria-label="Close" data-i="x"></button></div>
+<form id="slf" class="aform"><div class="slrow"><span id="slpre"></span><input id="sli" maxlength="32" placeholder="my-video" autocomplete="off" aria-label="Custom link ending"></div><button class="cta" type="submit">Save link</button><button class="alt" id="slrm" type="button">Remove custom link</button><p class="aerr" id="sle" role="alert"></p></form></dialog>
+<dialog id="pwdlg" aria-labelledby="pwt"><div class="dh"><div><h2 id="pwt"></h2><p id="pwp"></p></div><button class="ib" id="pwx" type="button" aria-label="Close" data-i="x"></button></div>
+<form id="pwf" class="aform"><input id="pwi" type="password" autocomplete="off" placeholder="Password" aria-label="Password"><button class="cta" id="pwok" type="submit">Save password</button><button class="alt" id="pwrm" type="button">Remove password</button><p class="aerr" id="pwe" role="alert"></p></form></dialog>
+<dialog id="wsdlg" aria-labelledby="wst"><div class="dh"><div><h2 id="wst">Workspace settings</h2><p>Make client pages look like your brand.</p></div><button class="ib" id="wsx" type="button" aria-label="Close" data-i="x"></button></div>
+<div class="aform">
+<section class="wsb" data-f="branded"><h4>Branded workspace URL <b class="pl">Premium</b></h4><div class="slrow"><span id="wsp1"></span><input id="wsslug" maxlength="32" placeholder="your-name" aria-label="Workspace address"></div></section>
+<section class="wsb" data-f="logo"><h4>Client-page logo <b class="pl">Premium</b></h4><div class="wsl"><img id="wslogo" alt="Your logo" hidden><input id="wsfile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Logo file"><button class="lnk" id="wsrm" type="button">Remove logo</button></div></section>
+<section class="wsb" data-f="domain"><h4>Custom domain <b class="pl">Studio</b></h4><input id="wsdom" maxlength="80" placeholder="videos.youragency.com" aria-label="Custom domain"></section>
+<p class="note">Branded addresses and custom domains go live when the backend is connected.</p>
+<button class="cta" id="wssave" type="button">Save</button><p class="aerr" id="wse" role="alert"></p></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s),v=$("#v"),G=1024**3,MB=1024**2;
-const PLANS={free:{n:"Free",limit:100*MB,price:0},pro:{n:"Pro",limit:50*G,price:9},premium:{n:"Premium",limit:200*G,price:20}};
+const PLANS={free:{n:"Free",limit:200*MB,price:0,rank:0},pro:{n:"Pro",limit:100*G,price:9,rank:1},premium:{n:"Premium",limit:400*G,price:20,rank:2},studio:{n:"Studio",limit:1024*G,price:45,rank:3}};
+const NEED={folders:1,slugs:1,dlLock:1,expiry:1,branded:2,logo:2,password:2,alerts:2,domain:3},PN=["Free","Pro","Premium","Studio"];
 let plan="free";try{plan=localStorage.getItem("sr-plan")||"free"}catch(e){}if(!PLANS[plan])plan="free";
+let ws={};try{ws=JSON.parse(localStorage.getItem("sr-ws")||"{}")}catch(e){}
+const unlocked=new Set(),can=f=>PLANS[plan].rank>=NEED[f];
+const lock=f=>{if(can(f))return false;toast("That's a "+PN[NEED[f]]+" feature. Pick a plan to unlock it.");openPlans();return true};
+const lim=n=>n>=1024*G?n/(1024*G)+" TB":n>=G?n/G+" GB":n/MB+" MB";
+const dlOn=r=>can("dlLock")?!!r.dl:true;
+const expOf=r=>can("expiry")?(r.expAt||0):r.added+7*864e5;
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const linkFor=r=>r.slug?location.origin+"/v/"+r.slug:location.href.split("#")[0]+"#v-"+r.id;
 let LIMIT=PLANS[plan].limit,reels=[],folders=[],curF="",openId=null,db=null,tt,abort=false,vurl=null,inl=null,cv=false,only=null;
 try{folders=JSON.parse(localStorage.getItem("sr-f")||"[]")}catch(e){}
 const seen=new Set(),saveF=()=>{try{localStorage.setItem("sr-f",JSON.stringify(folders))}catch(e){}};
 const S=(d,f)=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" '+(f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')+'>'+d+'</svg>';
-const IC={play:S('<path d="M8 5v14l11-7z"/>',1),pause:S('<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',1),stop:S('<path d="M6 6h12v12H6z"/>',1),vol:S('<path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 010 7"/>'),mute:S('<path d="M3 9v6h4l5 4V5L7 9z"/><path d="M16 9l5 6M21 9l-5 6"/>'),fs:S('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),user:S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),x:S('<path d="M6 6l12 12M18 6L6 18"/>'),copy:S('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>'),folder:S('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),back:S('<path d="M15 6l-6 6 6 6"/>'),plus:S('<path d="M12 5v14M5 12h14"/>'),more:S('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',1),up:S('<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>'),minus:S('<path d="M5 12h14"/>'),dl:S('<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>'),fsx:S('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')};
+const IC={play:S('<path d="M8 5v14l11-7z"/>',1),pause:S('<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',1),stop:S('<path d="M6 6h12v12H6z"/>',1),vol:S('<path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.5 8.5a5 5 0 010 7"/>'),mute:S('<path d="M3 9v6h4l5 4V5L7 9z"/><path d="M16 9l5 6M21 9l-5 6"/>'),fs:S('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),user:S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),x:S('<path d="M6 6l12 12M18 6L6 18"/>'),copy:S('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>'),folder:S('<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),back:S('<path d="M15 6l-6 6 6 6"/>'),plus:S('<path d="M12 5v14M5 12h14"/>'),more:S('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',1),up:S('<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>'),minus:S('<path d="M5 12h14"/>'),dl:S('<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>'),lock:S('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>').replace('width="20" height="20"','width="14" height="14"'),fsx:S('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>')};
 document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=IC[e.dataset.i]);
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)};
 const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open("sendreel",2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("reels"))r.result.createObjectStore("reels",{keyPath:"id"})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -254,7 +307,7 @@ const fmtSize=n=>n>=G?(n/G).toFixed(2)+" GB":n>=MB?(n/MB).toFixed(1)+" MB":Math.
 const fmtT=s=>{s=Math.floor(s||0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const uid=()=>crypto.randomUUID().slice(0,8),total=()=>reels.reduce((a,r)=>a+r.size,0),fld=id=>folders.find(f=>f.id===id);
 const eff=r=>r.priv==="inherit"?(fld(r.folder)?fld(r.folder).priv:"private"):r.priv;
-const pub=r=>eff(r)==="link"&&(!r.expAt||r.expAt>Date.now());
+const pub=r=>{const x=expOf(r);return eff(r)==="link"&&(!x||x>Date.now())};
 function probe(file){return new Promise(res=>{const u=URL.createObjectURL(file),p=document.createElement("video");let done=false;
 const fin=(d,t,ar)=>{if(done)return;done=true;URL.revokeObjectURL(u);res({d,t,ar})};
 p.muted=true;p.playsInline=true;p.preload="metadata";
@@ -274,7 +327,7 @@ if(total()+f.size>LIMIT){toast("Storage limit reached on the "+PLANS[plan].n+" p
 if(!await fake(f))break;
 const p=await probe(f),r={id:uid(),title:f.name,size:f.size,added:Date.now(),dur:p.d||0,thumb:p.t,ar:p.ar,blob:f,views:0,dl:false,exp:0,expAt:0,folder:curF||null,priv:"inherit"};
 reels.unshift(r);save(r);render()}}
-function count(r){if(seen.has(r.id))return;seen.add(r.id);r.views++;save(r);const e=document.querySelector('[data-id="'+r.id+'"] .mv');if(e)e.textContent=r.views;if(openId===r.id)$("#views").textContent=r.views+" Views"}
+function count(r){if(seen.has(r.id))return;seen.add(r.id);r.views++;save(r);const e=document.querySelector('[data-id="'+r.id+'"] .mv');if(e)e.textContent=r.views;if(openId===r.id)$("#views").textContent=r.views+" Views";if(r.alert&&cv&&can("alerts"))toast("Instant alert: someone is viewing "+r.title)}
 let hT,pv=null;
 function stopPrev(){clearTimeout(hT);if(pv){pv.v.pause();pv.v.removeAttribute("src");pv.v.load();URL.revokeObjectURL(pv.u);pv.v.remove();pv=null}}
 function preview(r,th){
@@ -287,7 +340,7 @@ const again=()=>{if(wait||!pv||pv.v!==vd)return;n++;if(n>=3){stopPrev();return}w
 vd.ontimeupdate=()=>{if(vd.currentTime>=st+3)again()};vd.onended=again;
 th.insertBefore(vd,th.querySelector(".p"))}
 function copyLink(r){if(!pub(r)){toast("Set this reel to Anyone with the link first");return}
-(navigator.clipboard?navigator.clipboard.writeText(location.href.split("#")[0]+"#v-"+r.id):Promise.reject()).then(()=>toast("Link copied"),()=>toast("Couldn't copy the link"))}
+(navigator.clipboard?navigator.clipboard.writeText(linkFor(r)):Promise.reject()).then(()=>toast("Link copied"),()=>toast("Couldn't copy the link"))}
 function del(r,b){
 if(!b.classList.contains("ask")){b.classList.add("ask");b.textContent="Confirm Delete?";setTimeout(()=>{b.classList.remove("ask");b.textContent="Delete"},3000);return}
 reels=reels.filter(x=>x.id!==r.id);try{if(db)tx("readwrite",s=>s.delete(r.id)).catch(()=>{})}catch(e){}
@@ -295,17 +348,19 @@ render();toast("Reel deleted, storage freed")}
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function render(){
 const g=$("#grid");stopPrev();g.textContent="";
-const q=$("#q").value.toLowerCase(),sv=$("#sort").value,F=fld(curF);
-let a=reels.filter(r=>r.title.toLowerCase().includes(q)&&(only?r.id===only:cv?pub(r):(q?true:(r.folder||null)===(curF||null))));
+if(!can("folders"))curF="";
+const flat=!can("folders"),q=$("#q").value.toLowerCase(),sv=$("#sort").value,F=fld(curF);
+let a=reels.filter(r=>r.title.toLowerCase().includes(q)&&(only?r.id===only:cv?pub(r):(q||flat?true:(r.folder||null)===(curF||null))));
 a.sort((x,y)=>sv==="views"?y.views-x.views:sv==="size"?y.size-x.size:y.added-x.added);
-const showF=!cv&&!curF&&!q;
+const showF=!cv&&!curF&&!q&&!flat;
 if(showF)for(const f of folders)g.append(fTile(f));
 for(const r of a)g.append(vTile(r));
 if(!g.children.length)g.append(mk("div","empty",cv?"Nothing is shared here yet, or this link is private, expired or removed.":curF?"This folder is empty. Drop reels on the left, or drag them here.":"Nothing here yet. Drop your first reel on the left."));
 $("#back").hidden=!curF;$("#home").disabled=!curF;$("#crsep").hidden=!curF;$("#fname").textContent=F?F.name:"";
 $("#fcount").textContent=(showF&&folders.length?folders.length+(folders.length===1?" folder · ":" folders · "):"")+a.length+(a.length===1?" reel":" reels");
 $("#fpw").hidden=!F;if(F)$("#fpriv").value=F.priv;
-const u=total(),pc=u/LIMIT*100;$("#usage").textContent=fmtSize(u)+" of "+(LIMIT>=G?LIMIT/G+" GB":LIMIT/MB+" MB")+" used";$("#plan").textContent=PLANS[plan].n+(plan==="free"?" · Upgrade":" Plan");
+$("#nfb").innerHTML=(can("folders")?"":IC.lock+" ")+"+ New folder";
+const u=total(),pc=u/LIMIT*100;$("#usage").textContent=fmtSize(u)+" of "+lim(LIMIT)+" used";$("#plan").textContent=PLANS[plan].n+(plan==="free"?" · Upgrade":" Plan");
 const f=$("#fill");f.style.width=Math.max(u?1:0,Math.min(100,pc))+"%";f.style.background=pc>90?"var(--coral)":"var(--lime)"}
 function vTile(r){
 const c=mk("div","tl");c.dataset.id=r.id;c.tabIndex=0;
@@ -315,7 +370,7 @@ c.addEventListener("dragend",()=>c.classList.remove("dg"));
 c.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();menuV(r,e.clientX,e.clientY)})}
 const th=mk("div","th");th.style.aspectRatio=Math.min(2,Math.max(.5,r.ar||1));
 if(r.thumb){const b=new Image();b.alt="";b.src=r.thumb;b.className="bg";const im=new Image();im.alt="";im.src=r.thumb;im.className="im";th.append(b,im)}
-const pb=mk("button","p");pb.type="button";pb.setAttribute("aria-label","Play "+r.title+" here");pb.innerHTML=IC.play;pb.onclick=e=>{e.stopPropagation();stopPrev();openV(r.id,true)};
+const pb=mk("button","p");pb.type="button";pb.setAttribute("aria-label","Play "+r.title+" here");pb.innerHTML=IC.play;pb.onclick=e=>{e.stopPropagation();stopPrev();openGuard(r)};
 th.append(pb,mk("span","d",fmtT(r.dur)));
 if(!cv){const p=pub(r);th.append(mk("span","tg "+(p?"pub":"prv"),p?"Link":"Private"))}
 const act=mk("div","act");
@@ -325,8 +380,8 @@ const nm=mk("div","nm",r.title);nm.title=r.title;
 const mt=mk("div","mt2");mt.append(fmtSize(r.size)+" · ",mk("span","mv",r.views)," views");
 c.append(th,nm,mt);
 if(cv){const ca=mk("div","cact"),cp=mk("button","cbtn","Copy link");cp.type="button";cp.onclick=e=>{e.stopPropagation();copyLink(r)};ca.append(cp);
-if(r.dl){const d=mk("button","cbtn dl","Download");d.type="button";d.onclick=e=>{e.stopPropagation();dlMenu(r,d)};ca.append(d)}c.append(ca)}
-c.onclick=()=>{stopPrev();openV(r.id,true)};
+if(dlOn(r)){const d=mk("button","cbtn dl","Download");d.type="button";d.onclick=e=>{e.stopPropagation();dlMenu(r,d)};ca.append(d)}c.append(ca)}
+c.onclick=()=>{stopPrev();openGuard(r)};
 c.addEventListener("mouseenter",()=>{if(matchMedia("(hover:hover)").matches){clearTimeout(hT);hT=setTimeout(()=>preview(r,th),300)}});
 c.addEventListener("mouseleave",stopPrev);
 c.onkeydown=e=>{if(e.target!==c)return;if(e.key==="Enter")openV(r.id);if(e.key==="ContextMenu"||(e.shiftKey&&e.key==="F10")){e.preventDefault();const b=c.getBoundingClientRect();menuV(r,b.left+20,b.top+20)}};
@@ -373,6 +428,7 @@ for(const it of items){
 if(it==="-"){ctx.append(document.createElement("hr"));continue}
 if(it.h){ctx.append(mk("h4",null,it.h));continue}
 const b=mk("button",(it.dn?"dn ":"")+(it.ck?"ck":""),it.l);b.type="button";b.setAttribute("role","menuitem");
+if(it.lk){const k=mk("span");k.innerHTML=IC.lock;k.style.cssText="margin-left:auto;color:var(--mu);display:inline-flex";b.append(k)}
 b.onclick=e=>{e.stopPropagation();if(it.confirm&&!b.dataset.ask){b.dataset.ask=1;b.textContent=it.confirm;return}hideMenu();it.f()};
 ctx.append(b)}
 ctx.hidden=false;
@@ -383,12 +439,14 @@ const PV=[["inherit","Same as folder"],["private","Private"],["link","Anyone wit
 function menuV(r,x,y,inV){
 const it=[];
 if(!inV)it.push({l:"Open full screen",f:()=>openV(r.id,true)},{l:"Rename",f:()=>renameR(r)});
-it.push({l:"Copy link",f:()=>copyLink(r)},{l:"Copy email thumbnail",f:()=>copyThumb(r)},"-",{h:"Privacy"});
+it.push({l:"Copy link",f:()=>copyLink(r)},{l:"Copy email thumbnail",f:()=>copyThumb(r)},{l:"Custom video link"+(r.slug?" \u00b7 /v/"+r.slug:""),lk:!can("slugs"),f:()=>openSlug(r)},"-",{h:"Privacy"});
 PV.forEach(o=>it.push({l:o[1],ck:r.priv===o[0],f:()=>{r.priv=o[0];save(r);if(!inV)render()}}));
-it.push("-",{h:"Downloads and expiry"},{l:"Allow download",ck:!!r.dl,f:()=>{r.dl=!r.dl;save(r);if(inV)$("#vdl").hidden=!r.dl}});
-[[0,"Link never expires"],[7,"Expires in 7 days"],[30,"Expires in 30 days"]].forEach(o=>it.push({l:o[1],ck:(r.exp||0)===o[0],f:()=>{r.exp=o[0];r.expAt=o[0]?Date.now()+o[0]*864e5:0;save(r)}}));
-it.push("-",{h:"Move to"},{l:"Home (no folder)",ck:!r.folder,f:()=>moveTo(r.id,"")});
-folders.forEach(f=>it.push({l:f.name,ck:r.folder===f.id,f:()=>moveTo(r.id,f.id)}));
+it.push("-",{h:"Link protection"},{l:"Password-protected link"+(r.pwh?" \u00b7 on":""),lk:!can("password"),f:()=>openPw(r,"set")},{l:"Instant view alerts",ck:!!r.alert&&can("alerts"),lk:!can("alerts"),f:()=>{if(lock("alerts"))return;r.alert=!r.alert;save(r);toast(r.alert?"View alerts are on":"View alerts are off")}});
+it.push("-",{h:"Downloads and expiry"},{l:"Allow download",ck:dlOn(r),lk:!can("dlLock"),f:()=>{if(lock("dlLock"))return;r.dl=!r.dl;save(r);if(inV)$("#vdl").hidden=!dlOn(r)}});
+if(!can("expiry"))it.push({l:"Expires in 7 days (Free plan)",lk:1,f:()=>lock("expiry")});
+else[[0,"Link never expires"],[1,"Expires in 24 hours"],[7,"Expires in 7 days"],[30,"Expires in 30 days"]].forEach(o=>it.push({l:o[1],ck:(r.exp||0)===o[0],f:()=>{r.exp=o[0];r.expAt=o[0]?Date.now()+o[0]*864e5:0;save(r)}}));
+if(can("folders")){it.push("-",{h:"Move to"},{l:"Home (no folder)",ck:!r.folder,f:()=>moveTo(r.id,"")});
+folders.forEach(f=>it.push({l:f.name,ck:r.folder===f.id,f:()=>moveTo(r.id,f.id)}))}
 it.push("-",{l:"Delete",dn:1,confirm:"Confirm Delete?",f:()=>{if(inV)closeV();delReel(r)}});
 showMenu(x,y,it)}
 function menuF(f,x,y){
@@ -397,7 +455,7 @@ FP.forEach(o=>it.push({l:o[1],ck:f.priv===o[0],f:()=>{f.priv=o[0];saveF();render
 it.push("-",{l:"Delete folder",dn:1,confirm:"Confirm Delete?",f:()=>{reels.forEach(r=>{if(r.folder===f.id){r.folder=null;save(r)}});folders=folders.filter(y=>y.id!==f.id);if(curF===f.id)curF="";saveF();render();toast("Folder deleted, its reels moved to Home")}});
 showMenu(x,y,it)}
 function menuBlank(x,y){
-const it=[{l:"New folder",f:()=>{$("#nf").hidden=false;$("#nfi").focus()}},{l:"Upload reels",f:()=>$("#file").click()}];
+const it=[{l:"New folder",lk:!can("folders"),f:()=>{if(lock("folders"))return;$("#nf").hidden=false;$("#nfi").focus()}},{l:"Upload reels",f:()=>$("#file").click()}];
 const F=fld(curF);
 if(F){it.push("-",{h:"This folder's privacy"});FP.forEach(o=>it.push({l:o[1],ck:F.priv===o[0],f:()=>{F.priv=o[0];saveF();render()}}));it.push("-",{l:"Back to Home",f:()=>{curF="";render()}})}
 showMenu(x,y,it)}
@@ -419,7 +477,7 @@ openId=id;vurl=URL.createObjectURL(r.blob);v.src=vurl;
 $("#scrub").value=0;$("#vpg").style.width="0";$("#tm").textContent="0:00 / "+fmtT(r.dur);
 $("#ct").textContent=r.title;$("#views").textContent=r.views+" Views";
 $("#cd").textContent="Uploaded "+new Date(r.added).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
-$("#vdl").hidden=!r.dl;
+$("#vdl").hidden=!dlOn(r);
 vw.hidden=false;document.body.style.overflow="hidden";showCtl();
 if(vw.requestFullscreen)vw.requestFullscreen().then(()=>{fsOn=true}).catch(()=>{});
 if(auto)play();syncBig();
@@ -475,37 +533,93 @@ drop.addEventListener("drop",e=>add(e.dataTransfer.files));
 $("#cancel").onclick=e=>{e.stopPropagation();abort=true};$("#prog").onclick=e=>e.stopPropagation();
 $("#q").oninput=$("#sort").onchange=render;
 $("#home").onclick=$("#back").onclick=()=>{curF="";render()};dz($("#home"),"");dz($("#back"),"");
-$("#nfb").onclick=()=>{$("#nf").hidden=false;$("#nfi").focus()};
-$("#nf").onsubmit=e=>{e.preventDefault();const n=$("#nfi").value.trim();if(!n)return;const f={id:uid(),name:n,priv:"private"};folders.push(f);saveF();$("#nfi").value="";$("#nf").hidden=true;render();toast(curF?"Folder created. Go Home to see it":"Folder created (private by default)")};
+$("#nfb").onclick=()=>{if(lock("folders"))return;$("#nf").hidden=false;$("#nfi").focus()};
+$("#nf").onsubmit=e=>{e.preventDefault();if(lock("folders"))return;const n=$("#nfi").value.trim();if(!n)return;const f={id:uid(),name:n,priv:"private"};folders.push(f);saveF();$("#nfi").value="";$("#nf").hidden=true;render();toast(curF?"Folder created. Go Home to see it":"Folder created (private by default)")};
 $("#fpriv").onchange=e=>{const f=fld(curF);if(f){f.priv=e.target.value;saveF();render()}};
-const setCV=(on,prev)=>{cv=on;document.body.classList.toggle("cv",on);document.body.classList.toggle("shared",on&&!prev);$("#cv").checked=on&&prev;render()};
+const setCV=(on,prev)=>{cv=on;document.body.classList.toggle("cv",on);document.body.classList.toggle("shared",on&&!prev);$("#cv").checked=on&&prev;render();applyLogo()};
 $("#cv").onchange=e=>setCV(e.target.checked,true);$("#exit").onclick=()=>setCV(false);
-const FT={free:["100 MB storage","Folders and private or public links","Download and expiry controls"],pro:["50 GB storage","Everything in Free","Built for working editors"],premium:["200 GB storage","Everything in Pro","For agencies and big libraries"]};
+const FT={
+free:["200 MB storage","7-day auto-expiring links","Single flat list (no folders)","Standard shareable player"],
+pro:["100 GB storage","Folders & client organization","Permanent or timed link control","Custom video links","Download lock & expiry controls"],
+premium:["400 GB storage","Branded workspace URLs","Custom client-page logo","Password-protected links","Instant client view alerts"]};
+const SUB={pro:"EVERYTHING IN FREE, PLUS:",premium:"EVERYTHING IN PRO, PLUS:"};
 function setPlan(k){
 if(total()>PLANS[k].limit){toast("Delete some reels first: you're using more than the "+PLANS[k].n+" limit");return}
 plan=k;LIMIT=PLANS[k].limit;try{localStorage.setItem("sr-plan",k)}catch(e){}
 $("#dlg").close();render();toast("Switched to "+PLANS[k].n+" (prototype, no payment taken)")}
 function openPlans(){
 const g=$("#pg");g.textContent="";
-for(const k of Object.keys(PLANS)){
+for(const k of["free","pro","premium"]){
 const P=PLANS[k],c=mk("div","pc"+(k==="pro"?" pop":""));
-if(k==="pro")c.append(mk("span","tag","Most popular"));
-const pp=mk("div","pp","$"+P.price);pp.append(mk("small",null,P.price?" / month":" forever"));
-const ul=mk("ul");FT[k].forEach(f=>ul.append(mk("li",null,f)));
-const b=mk("button",null,k===plan?"Current plan":(k==="free"?"Switch to Free":"Choose "+P.n));b.type="button";b.disabled=k===plan;b.onclick=()=>setPlan(k);
-c.append(mk("h3",null,P.n),pp,ul,b);g.append(c)}
+if(k==="pro")c.append(mk("span","tag","MOST POPULAR"));
+const pp=mk("div","pp","$"+P.price);pp.append(mk("small",null," / mo"));
+c.append(mk("h3",null,P.n),pp);
+if(SUB[k])c.append(mk("div","sub",SUB[k]));
+const ul=mk("ul");FT[k].forEach(f=>ul.append(mk("li",null,f)));c.append(ul);
+const cur=k===plan,down=P.rank<PLANS[plan].rank;
+const b=mk("button",k==="premium"?"out":null,cur?"Current Plan":down?"Downgrade":"Upgrade to "+P.n);b.type="button";b.disabled=cur;b.onclick=()=>setPlan(k);c.append(b);g.append(c)}
+const st=$("#studio");st.textContent="";
+const l=mk("div","sl1"),h3=mk("h3",null,"Studio / Custom");h3.append(mk("span","bd","1 TB+ STORAGE"));
+l.append(h3,mk("p",null,"Everything in Premium, plus 1 TB+ multi-terabyte scaling, custom domain (https://youragency.com), and priority support."));
+const sb=mk("button",null,plan==="studio"?"Current Plan":"Get Studio / Custom \u2192");sb.type="button";sb.disabled=plan==="studio";sb.onclick=()=>setPlan("studio");
+st.append(l,mk("div","pr1","$45/mo+"),sb);
 $("#dlg").showModal()}
+// ---- Pro: custom video link
+let slR=null;
+function openSlug(r){if(lock("slugs"))return;slR=r;$("#slpre").textContent=location.host+"/v/";$("#sli").value=r.slug||"";$("#sle").textContent="";$("#slrm").hidden=!r.slug;$("#sldlg").showModal();$("#sli").focus()}
+$("#slx").onclick=()=>$("#sldlg").close();
+$("#slrm").onclick=()=>{delete slR.slug;save(slR);$("#sldlg").close();toast("Custom link removed")};
+$("#slf").onsubmit=e=>{e.preventDefault();const v=$("#sli").value.trim().toLowerCase();
+if(!/^[a-z0-9][a-z0-9-]{2,31}$/.test(v)){$("#sle").textContent="Use 3 to 32 letters, numbers or dashes.";return}
+if(reels.some(x=>x.id!==slR.id&&(x.slug===v||x.id===v))){$("#sle").textContent="That link is already taken.";return}
+slR.slug=v;save(slR);$("#sldlg").close();toast("Custom link saved")};
+// ---- Premium: password-protected links
+let pwR=null,pwM="";
+function openPw(r,mode){
+if(mode==="set"&&lock("password"))return;
+pwR=r;pwM=mode;$("#pwi").value="";$("#pwe").textContent="";
+$("#pwt").textContent=mode==="set"?"Password-protect this link":"This video is protected";
+$("#pwp").textContent=mode==="set"?"Clients must type this password before they can watch.":"Type the password to watch.";
+$("#pwok").textContent=mode==="set"?"Save password":"Unlock";$("#pwrm").hidden=!(mode==="set"&&r.pwh);
+$("#pwdlg").showModal();$("#pwi").focus()}
+function openGuard(r){if(cv&&r.pwh&&!unlocked.has(r.id)){openPw(r,"ask");return}openV(r.id,true)}
+$("#pwx").onclick=()=>$("#pwdlg").close();
+$("#pwrm").onclick=()=>{pwR.pwh="";save(pwR);$("#pwdlg").close();toast("Password removed")};
+$("#pwf").onsubmit=async e=>{e.preventDefault();const v=$("#pwi").value;if(!v)return;const h=await sha(v);
+if(pwM==="set"){pwR.pwh=h;save(pwR);$("#pwdlg").close();toast("Password saved")}
+else if(h===pwR.pwh){unlocked.add(pwR.id);$("#pwdlg").close();openV(pwR.id,true)}
+else $("#pwe").textContent="Wrong password."};
+// ---- Premium and Studio: workspace (branded URL, client-page logo, custom domain)
+const LOGO0=$(".logo").src;
+function applyLogo(){$(".logo").src=cv&&ws.logo&&can("logo")?ws.logo:LOGO0}
+function openWs(){
+$("#wsp1").textContent=location.host+"/w/";$("#wsslug").value=ws.slug||"";$("#wsdom").value=ws.domain||"";
+const im=$("#wslogo");im.hidden=!ws.logo;if(ws.logo)im.src=ws.logo;$("#wse").textContent="";
+document.querySelectorAll(".wsb").forEach(sec=>{const f=sec.dataset.f,lk=!can(f);sec.classList.toggle("locked",lk);sec.onclick=lk?()=>lock(f):null;
+const h=sec.querySelector("h4"),old=h.querySelector(".lki");if(old)old.remove();if(lk){const i=mk("span","lki");i.innerHTML=IC.lock;h.append(i)}});
+$("#wsdlg").showModal()}
+$("#wsx").onclick=()=>$("#wsdlg").close();
+$("#wsfile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>300*1024){$("#wse").textContent="The logo must be under 300 KB.";return}
+const fr=new FileReader();fr.onload=()=>{ws.logo=fr.result;const im=$("#wslogo");im.src=ws.logo;im.hidden=false};fr.readAsDataURL(f)};
+$("#wsrm").onclick=()=>{delete ws.logo;$("#wslogo").hidden=true;$("#wsfile").value=""};
+$("#wssave").onclick=()=>{
+const sl=$("#wsslug").value.trim().toLowerCase(),dm=$("#wsdom").value.trim().toLowerCase();
+if(can("branded")){if(sl&&!/^[a-z0-9][a-z0-9-]{2,31}$/.test(sl)){$("#wse").textContent="Workspace address: 3 to 32 letters, numbers or dashes.";return}if(sl)ws.slug=sl;else delete ws.slug}
+if(can("domain")){if(dm&&!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(dm)){$("#wse").textContent="That domain doesn't look right.";return}if(dm)ws.domain=dm;else delete ws.domain}
+if(!can("logo"))delete ws.logo;
+try{localStorage.setItem("sr-ws",JSON.stringify(ws))}catch(e){$("#wse").textContent="Couldn't save. The logo may be too large.";return}
+$("#wsdlg").close();render();applyLogo();toast("Workspace saved")};
 $("#plan").onclick=openPlans;$("#dx").onclick=()=>$("#dlg").close();
 $("#dlg").onclick=e=>{if(e.target===$("#dlg"))$("#dlg").close()};
 const menu=$("#menu"),av=$("#av");
 av.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;av.setAttribute("aria-expanded",!menu.hidden)};
 document.addEventListener("click",()=>{menu.hidden=true;av.setAttribute("aria-expanded","false")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menu.hidden=true});
-menu.onclick=e=>{if(e.target.matches("button")&&!e.target.dataset.auth){if(e.target.textContent.startsWith("Plans"))openPlans();else toast("Coming with the login backend")}};
+menu.onclick=e=>{if(e.target.matches("button")&&!e.target.dataset.auth){if(e.target.id==="m-ws")openWs();else if(e.target.textContent.startsWith("Plans"))openPlans();else toast("Coming with the login backend")}};
 (async()=>{
 try{db=await openDb();reels=(await tx("readonly",s=>s.getAll())||[]).sort((a,b)=>b.added-a.added);reels.forEach(r=>{if(!r.priv)r.priv="inherit";if(r.folder===undefined)r.folder=null})}catch(e){db=null;toast("Storage unavailable: reels last this session only")}
-const h=location.hash;
-if(h.startsWith("#v-")){const r=reels.find(x=>x.id===h.slice(3));only=r?r.id:"none";setCV(true,false);if(r&&pub(r))openV(r.id);else toast("This SendReel link is private, expired or removed")}
+const pm=location.pathname.match(/^\/v\/([\w-]+)/),h=location.hash,key=pm?pm[1]:(h.startsWith("#v-")?h.slice(3):"");
+if(key){const r=reels.find(x=>x.id===key||x.slug===key);only=r?r.id:"none";setCV(true,false);if(r&&pub(r))openGuard(r);else toast("This SendReel link is private, expired or removed")}
 else{render();migrate()}})();
 </script>
 <script type="module">
